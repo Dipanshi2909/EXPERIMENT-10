@@ -1,0 +1,32 @@
+.navbar {
+  background: #1b1b2f;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  color: #fff;
+}
+
+.back-link {
+  text-decoration: none;
+  color: #00d4ff;
+  font-weight: bold;
+  margin-right: 20px;
+}
+
+.user-btn {
+  background: #00d4ff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.editor-container {
+  margin: 20px;
+  background: white;
+  color: black;
+  border-radius: 10px;
+  padding: 10px;
+}

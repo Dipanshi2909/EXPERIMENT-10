@@ -1,0 +1,204 @@
+Project Title: CollabEdit — Real-time Collaborative Text Editor (MERN + Socket.io)
+
+1. Project Overview
+CollabEdit is a full-stack real-time collaborative text editor built using the MERN stack (MongoDB, Express, React, Node.js) with Socket.io for live synchronization. Multiple users can join the same document and edit simultaneously; each participant's edits are propagated to all other connected clients in real time. The project includes document management (create/list/delete), per-document rooms, colored cursors per user, autosave, and a responsive React user interface.
+
+2. Objectives
+- Demonstrate full-stack web development and real-time collaboration concepts.
+- Implement room-based isolation so each document's edits are scoped to its room.
+- Provide a smooth, demo-ready UI with document management and user identity features.
+- Persist document snapshots in MongoDB with autosave and manual save.
+- Support concurrent editing with cursor sharing, reconnection handling, and basic conflict management.
+
+3. Key Features
+- Create and open documents by ID.
+- List all documents (with last-updated timestamps).
+- Delete single documents or wipe all documents (admin/reset).
+- Real-time updates using Socket.io (send-changes / receive-changes).
+- Colored live cursors and usernames for each user.
+- Autosave (configurable interval) and manual save endpoint.
+- Simple authentication by username (client-side only for demo).
+- Docker-friendly structure for containerized demos (optional).
+
+4. Architecture
+- Client: React app using Quill rich-text editor and socket.io-client.
+- Server: Node.js + Express provides REST APIs for document CRUD and serves as Socket.io server.
+- Database: MongoDB stores document snapshots (collection: documents).
+- Real-time: Socket.io rooms per document ID isolate events; server broadcasts changes and cursor updates to room members.
+- Autosave: Server-side timer saves last received content per socket to DB periodically; also supports manual save.
+
+5. Tech Stack
+- Frontend: React, React Router, Quill, quill-cursors, socket.io-client, CSS
+- Backend: Node.js, Express, Socket.io, Mongoose
+- Database: MongoDB (local mongod or Atlas)
+- Dev Tools: VS Code, nodemon, Postman (or Thunder Client)
+- Optional: Docker & Docker Compose
+
+6. API Endpoints (backend)
+Base path: /api/documents
+
+- GET /api/documents
+  - Description: List all documents (fields: _id, updatedAt)
+  - Response: [{ _id, updatedAt }, ...]
+
+- POST /api/documents
+  - Description: Create a new document (or return if exists)
+  - Body: { "id": "<documentId>" }
+  - Response: document object
+
+- GET /api/documents/:id
+  - Description: Get full document (content + metadata)
+  - Response: document object
+
+- DELETE /api/documents/:id
+  - Description: Delete a specific document
+  - Response: { success: true, message }
+
+- DELETE /api/documents
+  - Description: Delete all documents (reset) — use with caution
+  - Response: { success: true, message }
+
+7. Socket.io Events
+Client -> Server:
+- join-document (docId) → join room and request current content
+- send-changes ({ docId, content }) → send local content changes
+- cursor-change ({ docId, user, range }) → send user's cursor/selection
+- save-document ({ docId, content }) → request manual save
+
+Server -> Client:
+- document-content (content) → initial/full content for a joining client
+- receive-changes ({ content }) → broadcasted changes from other clients
+- user-cursor ({ user, range, color }) → cursor updates for other users
+- autosaved ({ ok, at }) → autosave acknowledgements
+
+8. Data Model (Mongoose)
+Document schema:
+{
+  _id: String,        // Document ID used as Mongo _id
+  content: String,    // HTML string (Quill) or plain text
+  updatedAt: Date
+}
+
+9. How Concurrency Is Handled
+- Current MVP ships whole-document updates (simpler approach) and relies on client-side editor to accept replacements.
+- Colored cursors and selection sharing help users see each other's focus.
+- For production-ready conflict-free merging, integrate a CRDT library (Y.js) or ShareDB to synchronize deltas/ops instead of full content.
+
+10. Setup Instructions (Developer)
+Prerequisites:
+- Node.js (LTS >= 18)
+- npm
+- MongoDB (local mongod) or MongoDB Atlas
+- (optional) Docker
+
+Backend:
+1. cd backend
+2. npm install
+3. Create .env with:
+   PORT=5000
+   MONGO_URI=mongodb://localhost:27017/collabdb
+   AUTOSAVE_INTERVAL_MS=2000
+4. npm run dev
+   - This starts Express + Socket.io (nodemon recommended)
+
+Frontend:
+1. cd frontend
+2. npm install
+3. Ensure frontend/src/socket.js points to backend: io("http://localhost:5000")
+4. npm start
+   - App runs at http://localhost:3000
+
+Demo Steps:
+- Open http://localhost:3000
+- Create/open a document (e.g., "demo1")
+- Open same URL in a second tab (or another browser)
+- Set username in the Document page (prompt) to see colored cursors
+- Type in one tab and observe real-time updates in the other
+- Visit /documents to list, delete, or reset documents
+
+11. Deployment Notes
+- Use environment variables for MONGO_URI and PORT.
+- For production, secure Socket.io CORS origins and disable wildcard origin.
+- Consider hosting backend on services like Render, Heroku, or a VPS; frontend on Netlify/Vercel; MongoDB on Atlas.
+- Add SSL (HTTPS) for secure WebSocket (wss://) in production.
+
+12. Testing
+- Manual: Open multiple tabs and verify synchronization, cursor sharing, autosave logs, and CRUD operations.
+- Automated (suggestion): Write integration tests for REST endpoints (Jest + Supertest) and simulate socket events (socket.io-client) to verify broadcast behavior.
+
+13. Security & Validation
+- Current demo authenticates users by a client-side username prompt (not secure). For production:
+  - Add JWT-based authentication and authorize socket connections.
+  - Validate document IDs and input lengths.
+  - Sanitize stored HTML to prevent XSS (or store operations instead).
+  - Rate-limit save endpoints and enforce CORS policies.
+
+14. Future Improvements
+- Replace full-content sync with CRDT (Y.js) or OT (ShareDB) for correct convergence under high concurrency.
+- Implement cursor colors mapped to persistent user IDs.
+- Add presence list (who is currently editing).
+- Add revision history and undo/redo per user.
+- Add role-based permissions (view/edit).
+- Add tests and CI pipeline.
+- Docker Compose with MongoDB and reverse proxy (Nginx).
+
+15. File & Folder Structure (Recommended)
+collab-editor/
+  backend/
+    server.js
+    socket.js
+    models/
+      Document.js
+    routes/
+      documentRoutes.js
+    package.json
+    .env
+  frontend/
+    src/
+      App.js
+      index.js
+      socket.js
+      components/
+        Editor.js
+      pages/
+        Home.js
+        DocumentPage.js
+        DocumentsList.js
+      index.css
+      ...other css files
+    package.json
+  docker-compose.yml (optional)
+  README.md
+
+16. Useful Commands (quick)
+# Backend
+cd backend
+npm install
+npm run dev
+
+# Frontend
+cd frontend
+npm install
+npm start
+
+# Mongo shell
+mongosh
+use collabdb
+db.documents.find()
+db.documents.deleteMany({})
+
+17. Suggested README (for submission)
+- Short project summary
+- Features list
+- Setup and run instructions
+- Demo steps and screenshots
+- Known limitations and future work
+
+18. Grading / Talking Points for Viva
+- Explain room-based isolation and why it prevents cross-document updates.
+- Describe autosave vs manual save trade-offs.
+- Describe pros/cons of whole-document sync vs CRDT/OT.
+- Demonstrate document list, delete, and reset functionality.
+- Discuss security improvements needed (authentication, XSS prevention).
+
+-- End of Project Description --

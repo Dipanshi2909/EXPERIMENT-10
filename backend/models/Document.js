@@ -1,0 +1,9 @@
+const mongoose = require('mongoose');
+
+const DocumentSchema = new mongoose.Schema({
+  _id: { type: String }, // use docId as _id for easy lookup
+  content: { type: String, default: '' },
+  updatedAt: { type: Date, default: Date.now }
+});
+
+module.exports = mongoose.model('Document', DocumentSchema);

@@ -1,0 +1,62 @@
+.home-container {
+  text-align: center;
+  margin-top: 10vh;
+  color: white;
+}
+
+.app-title {
+  font-size: 3rem;
+  margin-bottom: 10px;
+}
+
+.tagline {
+  font-size: 1.1rem;
+  opacity: 0.9;
+  margin-bottom: 40px;
+}
+
+.home-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+.doc-input {
+  padding: 10px 15px;
+  width: 250px;
+  border-radius: 8px;
+  border: none;
+  font-size: 1rem;
+}
+
+.btn {
+  background: #00d4ff;
+  border: none;
+  color: black;
+  padding: 10px 20px;
+  font-weight: bold;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn:hover {
+  background: #00a1e0;
+}
+
+.btn-secondary {
+  background: white;
+  color: #6a11cb;
+  font-weight: bold;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-secondary:hover {
+  background: #ddd;
+}

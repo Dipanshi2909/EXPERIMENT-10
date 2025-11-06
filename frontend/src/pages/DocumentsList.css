@@ -1,0 +1,56 @@
+.docs-container {
+  text-align: center;
+  margin-top: 50px;
+  color: white;
+}
+
+.subtitle {
+  opacity: 0.8;
+  margin-bottom: 20px;
+}
+
+.doc-list {
+  list-style: none;
+  padding: 0;
+  margin: 20px auto;
+  width: 60%;
+}
+
+.doc-list li {
+  background: rgba(255, 255, 255, 0.2);
+  margin-bottom: 10px;
+  border-radius: 8px;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.doc-link {
+  color: #fff;
+  display: flex;
+  justify-content: space-between;
+  width: 70%;
+}
+
+.delete-btn {
+  background: #ff4d4d;
+  border: none;
+  padding: 8px 14px;
+  color: white;
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.delete-btn:hover {
+  background: #cc0000;
+}
+
+.back-home {
+  display: inline-block;
+  margin-top: 25px;
+  color: #00d4ff;
+  font-weight: bold;
+}
